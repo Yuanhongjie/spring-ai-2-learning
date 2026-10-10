@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: spring-ai-2-learning
+
+  # MySQL 数据源（按你的 MySQL 5.7 实例修改账号密码和库名）
+  datasource:
+    url: jdbc:mysql://localhost:3306/ai_memory?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true
+    username: haojing
+    password: haojing@888
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  ai:
+    # 多模型开关（Spring AI 2.0 统一控制各能力用哪个提供商，none 表示禁用）
+    model:
+      chat: openai            # 对话走 OpenAI 协议（指向 DeepSeek）
+      embedding: openai       # 向量化走 OpenAI 协议（指向 DashScope）
+      image: none             # 以下能力本项目用不到，显式禁用，避免引入 openai starter 后启动报缺 key
+      audio:
+        transcription: none
+        speech: none
+      moderation: none
+
+    # 聊天记忆持久化到 JDBC/MySQL
+    chat:
+      memory:
+        repository:
+          jdbc:
+            # 启动时自动建表；生产环境建议改 never（用 Flyway/Liquibase 管理）
+            initialize-schema: always
+
+    # OpenAI 协议统一对接：chat 走 DeepSeek，embedding 走 DashScope
+    openai:
+      chat:
+        # DeepSeek 的 OpenAI 兼容接口（不要带 /v1，会自动拼 /v1/chat/completions）
+        base-url: https://api.deepseek.com
+        api-key: ${DEEPSEEK_API_KEY:sk-b9874d1c5ee34e32868247c96f37f9cd}
+        model: deepseek-v4-flash
+        temperature: 0.7
+      embedding:
+        base-url: https://ws-kmau0ntwk09ilwl4.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+        api-key: ${DASHSCOPE_API_KEY:sk-ws-H.PEEXPXH.LSHj.MEQCIEEPRWHq84hO9vr2QBRFZPPErNKdDEQuvAHGLNZy_PUCAiBkt72VwAXmVHHRH6FXaWBNNZX-MDhCNFdMZh8WCvPsWg}
+        model: text-embedding-v3
+
+logging:
+  level:
+    # 学习阶段打开，可查看请求/响应细节；上线建议改回 info
+    org.springframework.ai: debug
