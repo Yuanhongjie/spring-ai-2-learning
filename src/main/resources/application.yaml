@@ -41,6 +41,47 @@ spring:
         api-key: ${DASHSCOPE_API_KEY:sk-ws-H.PEEXPXH.LSHj.MEQCIEEPRWHq84hO9vr2QBRFZPPErNKdDEQuvAHGLNZy_PUCAiBkt72VwAXmVHHRH6FXaWBNNZX-MDhCNFdMZh8WCvPsWg}
         model: text-embedding-v3
 
+    # ================= MCP 客户端：接入外部暴露的 MCP 服务 =================
+    # 三种传输方式按需选择一种（可同时配置多个连接）：
+    #   1. streamable-http：当前主流，Spring AI 的 MCP Server 默认就是它（端点通常为 /mcp）
+    #   2. sse：旧版 SSE 协议，官方已标记废弃，仅用于对接老服务
+    #   3. stdio：由本客户端拉起本地 MCP 服务进程（如 npx 启动的 MCP server）
+    # 注意：配好的连接会在应用启动时立即初始化，连不上会导致启动失败；
+    #       暂不接入时保持下方 connections 全部注释即可，应用可正常启动。
+    mcp:
+      client:
+        enabled: true                # MCP 客户端总开关
+        name: spring-ai-2-learning-client # 本客户端名称，握手时会告知 MCP 服务端
+        version: 1.0.0               # 本客户端版本号
+        request-timeout: 20s         # 单次 MCP 请求（initialize/listTools/callTool）超时
+        type: SYNC                   # SYNC=同步客户端（demo 用）；ASYNC=异步客户端
+        toolcallback:
+          enabled: true              # 把 MCP 工具包装成 Spring AI 的 ToolCallback，供 ChatClient 使用
+
+        # ---- 方式一：Streamable HTTP（推荐）----
+        streamable-http:
+         connections:
+           order-server:            # 连接名，随意起；工具名前缀默认用它区分多服务
+             url: http://localhost:8081/mcp   # 对方暴露的 MCP 服务地址
+             # endpoint: /mcp       # 可选，url 之外的路径后缀，一般不需要
+
+        # ---- 方式二：SSE（旧协议，已废弃）----
+        # sse:
+        #   connections:
+        #     legacy-server:
+        #       url: http://localhost:8080/sse
+
+        # ---- 方式三：stdio（本地拉起进程）----
+        # stdio:
+        #   connections:
+        #     filesystem:
+        #       command: npx
+        #       args:
+        #         - "-y"
+        #         - "@modelcontextprotocol/server-filesystem"
+        #         - "D:/WorkSpace"
+        #       env: {}
+
 logging:
   level:
     # 学习阶段打开，可查看请求/响应细节；上线建议改回 info

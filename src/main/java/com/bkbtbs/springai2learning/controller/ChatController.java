@@ -29,7 +29,11 @@ public class ChatController {
         this.chatClient = builder.build();
 
         // 带记忆的客户端：chatMemory 由 Spring AI 自动配置，底层为 JDBC/MySQL 持久化存储
+        // 注意：Spring AI 2.0 中 defaultAdvisors() 会就地修改 builder 内部的 advisor 列表，
+        // 先 build() 出来的 chatClient 也会被污染（表现为 /chat/order 等报
+        // "conversationId cannot be null"），所以用 clone() 派生独立 builder 再挂记忆 Advisor
         this.memoryChatClient = builder
+                .clone()
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .build();
     }

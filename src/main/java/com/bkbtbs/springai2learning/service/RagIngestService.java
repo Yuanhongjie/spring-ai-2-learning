@@ -28,7 +28,7 @@ public class RagIngestService {
     @PostConstruct
     public void ingest() {
         // 1. 读取 classpath 下的 Markdown 文档（按 # 标题切分成多个 Document，一个接口一块）
-        var resource = new ClassPathResource("扫描服务端接口.md");
+        var resource = new ClassPathResource("RAG测试极简知识库文档.md");
         var reader = new MarkdownDocumentReader(resource,
                 MarkdownDocumentReaderConfig.builder().build());
         List<Document> documents = reader.get();
